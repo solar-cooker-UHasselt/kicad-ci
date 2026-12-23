@@ -156,6 +156,21 @@ def render_back(source: Source | None) -> str:
     return f'<nav><a href="{href}">&larr; All boards</a></nav>'
 
 
+def render_badge(source: Source | None) -> str:
+    """Return the live ERC/DRC badge of the board's workflow, if any."""
+    if source is None:
+        return ""
+    image = (
+        "https://img.shields.io/github/actions/workflow/status/"
+        f"{source.repo}/kibot.yml?branch=main&event=push&label=ERC%2FDRC"
+        "&style=flat-square&labelColor=3b4749"
+    )
+    runs = f"{source.repo_url}/actions/workflows/kibot.yml"
+    return new_tab_link(
+        runs, f'<img src="{html.escape(image)}" alt="ERC/DRC status">'
+    )
+
+
 def render_views(name: str, title: str, images: Sequence[Output]) -> str:
     """Return the images, each with the thumbnail that selects it.
 
@@ -250,6 +265,7 @@ def write_page(
         title=html.escape(board.title),
         description=html.escape(description),
         back=render_back(source),
+        badge=render_badge(source),
         views=render_views(name, board.title, present(folder, name, IMAGES)),
         files=render_files(folder, name, source),
         facts=render_facts(board, source),

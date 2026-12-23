@@ -107,6 +107,13 @@ class BoardPageTest(unittest.TestCase):
         self.assertIn(link, page)
         self.assertLess(page.index(link), page.index("<h1>"))
 
+    def test_shows_the_check_badge(self) -> None:
+        self.add("DS3231-render-top.png")
+        page = self.write()
+        self.assertIn(f"{SOURCE.repo}/kibot.yml?branch=main&amp;", page)
+        runs = f'href="{SOURCE.repo_url}/actions/workflows/kibot.yml"'
+        self.assertIn(runs, page)
+
     def test_links_the_commit_and_repo(self) -> None:
         self.add("DS3231-render-top.png")
         page = self.write()

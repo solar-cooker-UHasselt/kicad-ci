@@ -4,7 +4,8 @@ Writes `index.html` into the KiBot outputs folder. The page shows one image at a
 picked with its thumbnail: the 3D renders, the drawings and the first schematic sheet.
 Next to it are links to what opens in a new tab (the interactive BOM, the PDFs and the
 repository) and to what downloads (the BOM CSV, the Gerbers and the STEP model), each with
-its file type. Above the title is a link back to the overview of all boards,
+its file type. After the description is the ERC/DRC badge of the board's last push to
+`main`, from shields.io. Above the title is a link back to the overview of all boards,
 <https://solar-cooker-uhasselt.github.io/>. The page shows the newest version, an order is
 made from a release. It has no JavaScript and is always dark, in the interactive BOM's
 colours. Called by the reusable workflow
