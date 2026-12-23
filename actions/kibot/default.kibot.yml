@@ -4,8 +4,8 @@
 #   - preflight: refill zones, run ERC and DRC, write the reports to reports/
 #     (JSON for the job summary, HTML to read)
 #   - outputs: the schematic and the board as PDF, the first schematic sheet as
-#     SVG, a PcbDraw drawing and a 3D render of each side as PNG, a BOM with the Eurocircuits columns as CSV and
-#     an interactive BOM as HTML, all in outputs/
+#     SVG, a PcbDraw drawing and a 3D render of each side as PNG, a BOM with the
+#     Eurocircuits columns as CSV and an interactive BOM as HTML, all in outputs/
 #
 # Which boards use it: every board without its own config.kibot.yml. The kibot
 # action picks this file then (see action.yml next to it).
