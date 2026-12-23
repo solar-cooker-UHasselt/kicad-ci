@@ -3,8 +3,8 @@
 # What it does for each board:
 #   - preflight: refill zones, run ERC and DRC, write the reports to reports/
 #     (JSON for the job summary, HTML to read)
-#   - outputs: the schematic and the board as PDF, a PcbDraw drawing and a 3D
-#     render of each side as PNG, a BOM with the Eurocircuits columns as CSV and
+#   - outputs: the schematic and the board as PDF, the first schematic sheet as
+#     SVG, a PcbDraw drawing and a 3D render of each side as PNG, a BOM with the Eurocircuits columns as CSV and
 #     an interactive BOM as HTML, all in outputs/
 #
 # Which boards use it: every board without its own config.kibot.yml. The kibot
@@ -44,6 +44,14 @@ outputs:
     options:
       output: '%f-schematic.%x'
 
+  - name: schematic-svg
+    comment: Schematic, first sheet, an image for the board page
+    type: svg_sch_print
+    dir: outputs
+    options:
+      output: '%f-schematic.%x'
+      all_pages: false
+
   - name: board-pdf
     comment: Copper and silkscreen, one page per layer, board outline on each page
     type: pcb_print
@@ -65,7 +73,7 @@ outputs:
     options:
       output: '%f-pcbdraw-top.%x'
       format: png
-      dpi: 600
+      dpi: 1200
 
   - name: pcbdraw-bottom
     comment: Stylised 2D drawing of the bottom side
@@ -74,7 +82,7 @@ outputs:
     options:
       output: '%f-pcbdraw-bottom.%x'
       format: png
-      dpi: 600
+      dpi: 1200
       bottom: true
 
   - name: render-top

@@ -6,9 +6,10 @@ workflow `.github/workflows/kibot.yml`, inside the KiBot image. No inputs.
 
 ## The default config
 
-ERC and DRC, a schematic and board PDF, PNGs of the top and bottom side (a PcbDraw
-drawing and a 3D render each, with a transparent background, the renders in the colours
-of the board's own stackup), a bill of materials as CSV with the Eurocircuits columns
+ERC and DRC, a schematic and board PDF, the first schematic sheet as SVG (the image on
+the board page), PNGs of the top and bottom side (a PcbDraw drawing and a 3D render
+each, with a transparent background, the renders in the colours of the board's own
+stackup), a bill of materials as CSV with the Eurocircuits columns
 (Reference, Qty, Manufacturer, MPN, Supplier, SPN, Component package type, Description),
 sorted by supplier, and an interactive BOM. The CSV holds only the table, with
 semicolons between the columns and every field quoted, so it uploads to Eurocircuits as
@@ -34,7 +35,7 @@ outputs:
 ```
 
 An output name can only be defined once. The default already has `schematic-pdf`,
-`board-pdf`, `pcbdraw-top`, `pcbdraw-bottom`, `render-top`, `render-bottom`, `bom-csv`
+`schematic-svg`, `board-pdf`, `pcbdraw-top`, `pcbdraw-bottom`, `render-top`, `render-bottom`, `bom-csv`
 and `ibom`, so a board's own output needs a new name. KiBot stops with "Output
 name … already defined" otherwise. To replace a default output, import the others by
 name and define it again:
@@ -42,7 +43,7 @@ name and define it again:
 ```yaml
 import:
   - file: "@KICAD_CI_DEFAULT@"
-    outputs: [schematic-pdf, board-pdf, pcbdraw-top, pcbdraw-bottom, render-bottom, bom-csv, ibom]
+    outputs: [schematic-pdf, schematic-svg, board-pdf, pcbdraw-top, pcbdraw-bottom, render-bottom, bom-csv, ibom]
 
 outputs:
   - name: render-top
