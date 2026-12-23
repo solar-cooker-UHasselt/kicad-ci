@@ -117,8 +117,8 @@ jobs:
 
 To release an order:
 
-1. Set the new revision, `1.1`, in KiCad: Page Settings in the schematic and in the
-   board, and the revision in Board Setup. Commit and push.
+1. Drop `-dev` from the revision, `1.1-dev` to `1.1`, in KiCad: Page Settings in the
+   schematic and in the board, and the revision in Board Setup. Commit and push.
 2. Tag and push the tag:
 
    ```bash
@@ -127,6 +127,8 @@ To release an order:
 
 3. Open the draft from the run's job summary, fill in the order and the changes, and
    publish it after ordering.
+4. Set the revision to the next version with `-dev`, `1.2-dev`, in the same places. It
+   marks changes that are not ordered yet, and a tag made too early fails.
 
 A failed run makes no release. Fix the cause, then move the tag and push it again:
 
