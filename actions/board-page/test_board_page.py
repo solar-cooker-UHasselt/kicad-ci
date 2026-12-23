@@ -75,6 +75,12 @@ class BoardPageTest(unittest.TestCase):
         self.assertIn('href="DS3231-ibom.html"', page)
         self.assertIn('href="DS3231-bom.csv"', page)
 
+    def test_links_the_3d_model_but_not_the_gerbers(self) -> None:
+        self.add("DS3231-3d.step", "DS3231-gerbers.zip")
+        page = self.write()
+        self.assertIn('href="DS3231-3d.step"', page)
+        self.assertNotIn("gerbers", page)
+
     def test_every_link_but_the_overview_opens_in_a_new_tab(self) -> None:
         self.add("DS3231-render-top.png", "DS3231-schematic.pdf")
         page = self.write()

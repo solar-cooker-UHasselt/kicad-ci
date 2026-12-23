@@ -54,6 +54,7 @@ DOCUMENTS = (
     SCHEMATIC,
     Output("board.pdf", "Board layers", "PDF, one page per layer"),
     Output("bom.csv", "Parts list", "CSV, for Eurocircuits"),
+    Output("3d.step", "3D model", "STEP, for a CAD program"),
 )
 
 
