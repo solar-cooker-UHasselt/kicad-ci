@@ -1,5 +1,5 @@
 name: Board page
-description: Write an index.html that shows a board's renders and links its PDFs
+description: Write an index.html that shows a board's images and links its files
 
 inputs:
   outputs:
@@ -12,4 +12,5 @@ runs:
     - shell: sh
       env:
         OUTPUTS: ${{ inputs.outputs }}
+        DESCRIPTION: ${{ github.event.repository.description }}
       run: python3 "$GITHUB_ACTION_PATH/board_page.py" "$OUTPUTS"

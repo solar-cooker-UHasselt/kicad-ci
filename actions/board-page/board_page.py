@@ -2,16 +2,20 @@
 
 Usage: python3 board_page.py <outputs dir>
 
-The page shows the 3D renders and drawings of the default KiBot config
-and links its PDFs. Outputs that are missing are left out. A folder with
-none of them gets no page. When GITHUB_REPOSITORY and GITHUB_SHA are
-set, as in GitHub Actions, the page links the commit it was built from
-and, above the title, the owner's overview at https://<owner>.github.io/.
+Run from the board's folder: the title, revision and layers are read from
+<board>.kicad_pcb there. The page shows the images of the default KiBot
+config, one at a time, and links its documents. What is missing is left
+out. A folder without any known output gets no page. When
+GITHUB_REPOSITORY and GITHUB_SHA are set, as in GitHub Actions, the page
+links the commit it was built from and, above the title, the owner's
+overview at https://<owner>.github.io/. DESCRIPTION, if set, is the line
+under the title.
 """
 
 import argparse
 import html
 import os
+import re
 import sys
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -28,6 +32,7 @@ class Output:
 
     suffix: str
     label: str
+    note: str = ""
 
     def file_name(self, board: str) -> str:
         """Return this output's file name for board."""
@@ -35,18 +40,46 @@ class Output:
 
 
 # In page order. The suffixes match the outputs in default.kibot.yml.
+SCHEMATIC = Output("schematic.pdf", "Schematic", "PDF")
+SCHEMATIC_IMAGE = Output("schematic.svg", "Schematic")
 IMAGES = (
-    Output("render-top.png", "Top, 3D render"),
-    Output("render-bottom.png", "Bottom, 3D render"),
-    Output("pcbdraw-top.png", "Top, drawing"),
-    Output("pcbdraw-bottom.png", "Bottom, drawing"),
+    Output("render-top.png", "3D top"),
+    Output("render-bottom.png", "3D bottom"),
+    Output("pcbdraw-top.png", "Drawing top"),
+    Output("pcbdraw-bottom.png", "Drawing bottom"),
+    SCHEMATIC_IMAGE,
 )
 DOCUMENTS = (
-    Output("schematic.pdf", "Schematic (PDF)"),
-    Output("board.pdf", "Board layers (PDF)"),
-    Output("ibom.html", "Interactive BOM"),
-    Output("bom.csv", "Bill of materials (CSV, for Eurocircuits)"),
+    Output("ibom.html", "Interactive BOM", "Find each part on the board"),
+    SCHEMATIC,
+    Output("board.pdf", "Board layers", "PDF, one page per layer"),
+    Output("bom.csv", "Parts list", "CSV, for Eurocircuits"),
 )
+
+
+@dataclass(frozen=True)
+class Board:
+    """What the page says about a board, from its .kicad_pcb."""
+
+    title: str
+    revision: str = ""
+    layers: int = 0
+
+    @classmethod
+    def from_pcb(cls, name: str, pcb: str) -> "Board":
+        """Read the title block and copper layers from the text of pcb.
+
+        KiCad writes one field per line. Two tabs deep is the title block
+        and the layer list. A board without a title is called name.
+        """
+        fields = dict(
+            re.findall(r'^\t\t\((title|date|rev) "(.*)"\)$', pcb, re.M)
+        )
+        revision = fields.get("rev", "")
+        if revision and fields.get("date"):
+            revision += f" ({fields['date']})"
+        layers = re.findall(r'^\t\t\(\d+ "[^"]+\.Cu" ', pcb, re.M)
+        return cls(fields.get("title") or name, revision, len(layers))
 
 
 @dataclass(frozen=True)
@@ -114,66 +147,79 @@ def render_back(source: Source | None) -> str:
     return f'<nav><a href="{href}">&larr; All boards</a></nav>'
 
 
-def render_source(source: Source | None) -> str:
-    """Return the line under the title: the commit, or a local build."""
-    if source is None:
-        return "Local build"
-    short_sha = html.escape(source.sha[:7])
-    return f"Built from {new_tab_link(source.commit_url, short_sha)}"
+def render_views(name: str, title: str, images: Sequence[Output]) -> str:
+    """Return the images, each with the thumbnail that selects it.
+
+    The order input, label, figure is what the template's CSS relies on.
+    """
+    views = []
+    for number, image in enumerate(images):
+        src = html.escape(image.file_name(name))
+        opens = SCHEMATIC if image == SCHEMATIC_IMAGE else image
+        full = f'<img src="{src}" alt="{html.escape(title)}, {image.label}">'
+        checked = " checked" if number == 0 else ""
+        views.append(
+            f'<input type="radio" name="view" id="view{number}"{checked}>'
+            f'<label for="view{number}">'
+            f'<img src="{src}" alt="{image.label}"></label>'
+            f"<figure>{new_tab_link(opens.file_name(name), full)}"
+            f"<figcaption>{image.label}</figcaption></figure>"
+        )
+    return "\n".join(views)
 
 
-def render_links(
-    board: str, documents: Sequence[Output], source: Source | None
+def render_files(
+    name: str, documents: Sequence[Output], source: Source | None
 ) -> str:
     """Return the list items: the documents, then the repository."""
-    links = [
-        new_tab_link(d.file_name(board), html.escape(d.label))
-        for d in documents
-    ]
+    files = [(d.file_name(name), d.label, d.note) for d in documents]
     if source is not None:
-        links.append(new_tab_link(source.repo_url, "Source on GitHub"))
-    return "\n".join(f"<li>{link}</li>" for link in links)
-
-
-def render_figure(board: str, image: Output) -> str:
-    """Return a captioned image that opens full size in a new tab."""
-    name = image.file_name(board)
-    alt = html.escape(f"{board}, {image.label.lower()}")
-    img = f'<img src="{html.escape(name)}" alt="{alt}">'
-    caption = html.escape(image.label)
-    return (
-        f"<figure>{new_tab_link(name, img)}"
-        f"<figcaption>{caption}</figcaption></figure>"
+        files.append((source.repo_url, "Source", "KiCad project on GitHub"))
+    return "\n".join(
+        "<li>"
+        + new_tab_link(href, f"<b>{label}</b><small>{note}</small>")
+        + "</li>"
+        for href, label, note in files
     )
 
 
-def render_page(
-    board: str,
-    images: Sequence[Output],
-    documents: Sequence[Output],
-    source: Source | None,
-) -> str:
-    """Return the page HTML: TEMPLATE filled in for this board."""
-    template = Template(TEMPLATE.read_text(encoding="utf-8"))
-    return template.substitute(
-        title=html.escape(board),
-        back=render_back(source),
-        source=render_source(source),
-        links=render_links(board, documents, source),
-        figures="\n".join(render_figure(board, i) for i in images),
+def render_facts(board: Board, source: Source | None) -> str:
+    """Return the terms and values that are known. Values are HTML."""
+    commit = "Local build"
+    if source is not None:
+        commit = new_tab_link(source.commit_url, html.escape(source.sha[:7]))
+    facts = (
+        ("Revision", html.escape(board.revision)),
+        ("Layers", str(board.layers or "")),
+        ("Built from", commit),
+    )
+    return "\n".join(
+        f"<dt>{term}</dt><dd>{value}</dd>" for term, value in facts if value
     )
 
 
-def write_page(folder: Path, source: Source | None) -> Path | None:
-    """Write the page into folder. Return its path, None if not written."""
-    board = find_board(folder)
-    if board is None:
+def write_page(
+    folder: Path, project: Path, source: Source | None, description: str
+) -> Path | None:
+    """Write the page into folder. Return its path, None if not written.
+
+    project is the folder that holds the board's .kicad_pcb.
+    """
+    name = find_board(folder)
+    if name is None:
         return None
-    page = render_page(
-        board,
-        present(folder, board, IMAGES),
-        present(folder, board, DOCUMENTS),
-        source,
+    pcb = project / f"{name}.kicad_pcb"
+    text = pcb.read_text(encoding="utf-8") if pcb.is_file() else ""
+    board = Board.from_pcb(name, text)
+
+    template = Template(TEMPLATE.read_text(encoding="utf-8"))
+    page = template.substitute(
+        title=html.escape(board.title),
+        description=html.escape(description),
+        back=render_back(source),
+        views=render_views(name, board.title, present(folder, name, IMAGES)),
+        files=render_files(name, present(folder, name, DOCUMENTS), source),
+        facts=render_facts(board, source),
     )
     path = folder / PAGE_NAME
     path.write_text(page, encoding="utf-8")
@@ -190,7 +236,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     if not args.outputs.is_dir():
         parser.error(f"not a folder: {args.outputs}")
 
-    path = write_page(args.outputs, source_from_env(os.environ))
+    path = write_page(
+        args.outputs,
+        Path.cwd(),
+        source_from_env(os.environ),
+        os.environ.get("DESCRIPTION", ""),
+    )
     if path is None:
         print(f"No known outputs in {args.outputs}, no page written")
     else:
