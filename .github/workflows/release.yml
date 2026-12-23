@@ -5,7 +5,7 @@ name: Release
 #   revision: the tag matches the revision in the schematic, board and project
 #   check:    kibot.yml, so the files come from the tagged commit and ERC and
 #             DRC pass
-#   draft:    the board file and four outputs attached to a draft release, for
+#   draft:    the board file and five outputs attached to a draft release, for
 #             the maintainer to fill in and publish after ordering
 
 on:

@@ -4,8 +4,9 @@
 # Usage: sh draft.sh <tag> <outputs dir>, from the board repo's root, with gh
 # installed and GH_TOKEN set. Example: sh draft.sh v1.1 outputs
 #
-# Attaches the board file and four KiBot outputs, the tag in each name:
-# DS3231-v1.1.kicad_pcb, -bom.csv, -ibom.html, -schematic.pdf, -board.pdf.
+# Attaches the board file and five KiBot outputs, the tag in each name:
+# DS3231-v1.1.kicad_pcb, -bom.csv, -gerbers.zip, -ibom.html, -schematic.pdf,
+# -board.pdf.
 # The text is notes.md: the maintainer fills in the order and publishes the draft.
 
 tag="$1"
@@ -39,7 +40,7 @@ attach() {
   cp "$1" "$dist/$2"
 }
 attach "$board.kicad_pcb" "$board-$tag.kicad_pcb"
-for suffix in bom.csv ibom.html schematic.pdf board.pdf; do
+for suffix in bom.csv gerbers.zip ibom.html schematic.pdf board.pdf; do
   attach "$outputs/$board-$suffix" "$board-$tag-$suffix"
 done
 

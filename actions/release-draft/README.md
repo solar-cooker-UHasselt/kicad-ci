@@ -4,9 +4,10 @@ Creates a draft release of a board order, titled `Order <tag>`, with the files i
 ordered from. Called by the reusable workflow `.github/workflows/release.yml`, after
 the revision check and KiBot passed.
 
-Five files are attached, each named with the tag:
+Six files are attached, each named with the tag:
 
 - `<board>-v1.1.kicad_pcb` and `<board>-v1.1-bom.csv`, the files to order from
+- `<board>-v1.1-gerbers.zip`, to order from a board maker that does not read KiCad files
 - `<board>-v1.1-ibom.html`, the interactive BOM, for assembly
 - `<board>-v1.1-schematic.pdf` and `<board>-v1.1-board.pdf`
 
