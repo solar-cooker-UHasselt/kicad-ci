@@ -38,9 +38,14 @@ class Output:
         """Return this output's file name for board."""
         return f"{board}-{self.suffix}"
 
+    @property
+    def file_type(self) -> str:
+        """Return the file extension, such as pdf."""
+        return self.suffix.rsplit(".", 1)[-1]
+
 
 # In page order. The suffixes match the outputs in default.kibot.yml.
-SCHEMATIC = Output("schematic.pdf", "Schematic", "PDF")
+SCHEMATIC = Output("schematic.pdf", "Schematic", "All sheets")
 SCHEMATIC_IMAGE = Output("schematic.svg", "Schematic")
 IMAGES = (
     Output("render-top.png", "3D top"),
@@ -49,13 +54,15 @@ IMAGES = (
     Output("pcbdraw-bottom.png", "Drawing bottom"),
     SCHEMATIC_IMAGE,
 )
-DOCUMENTS = (
+OPENS = (
     Output("ibom.html", "Interactive BOM", "Find each part on the board"),
     SCHEMATIC,
-    Output("board.pdf", "Board layers", "PDF, one page per layer"),
-    Output("bom.csv", "Parts list", "CSV, for Eurocircuits"),
-    Output("gerbers.zip", "Gerbers", "ZIP, newest version, not an order"),
-    Output("3d.step", "3D model", "STEP, for a CAD program"),
+    Output("board.pdf", "Board layers", "One page per layer"),
+)
+DOWNLOADS = (
+    Output("bom.csv", "Parts list", "For Eurocircuits"),
+    Output("gerbers.zip", "Gerbers", "Newest version, not an order"),
+    Output("3d.step", "3D model", "For a CAD program"),
 )
 
 
@@ -119,7 +126,7 @@ def source_from_env(env: Mapping[str, str]) -> Source | None:
 
 def find_board(folder: Path) -> str | None:
     """Return the board name of the first known output in folder."""
-    for output in IMAGES + DOCUMENTS:
+    for output in (*IMAGES, *OPENS, *DOWNLOADS):
         matches = sorted(folder.glob(f"*-{output.suffix}"))
         if matches:
             return matches[0].name.removesuffix(f"-{output.suffix}")
@@ -170,19 +177,43 @@ def render_views(name: str, title: str, images: Sequence[Output]) -> str:
     return "\n".join(views)
 
 
-def render_files(
-    name: str, documents: Sequence[Output], source: Source | None
-) -> str:
-    """Return the list items: the documents, then the repository."""
-    files = [(d.file_name(name), d.label, d.note) for d in documents]
-    if source is not None:
-        files.append((source.repo_url, "Source", "KiCad project on GitHub"))
-    return "\n".join(
-        "<li>"
-        + new_tab_link(href, f"<b>{label}</b><small>{note}</small>")
-        + "</li>"
-        for href, label, note in files
+def render_group(title: str, links: Sequence[str]) -> str:
+    """Return the links as a list under title, nothing without links.
+
+    The template's CSS adds the arrow, by the class of the list.
+    """
+    if not links:
+        return ""
+    items = "\n".join(f"<li>{link}</li>" for link in links)
+    return f'<h2>{title}</h2>\n<ul class="{title.lower()}">\n{items}\n</ul>'
+
+
+def file_text(file_type: str, label: str, note: str) -> str:
+    """Return the text of a file's link: its type, label and note."""
+    return (
+        f'<i class="{file_type}">{file_type.upper()}</i>'
+        f"<span><b>{label}</b><small>{note}</small></span>"
     )
+
+
+def render_files(folder: Path, name: str, source: Source | None) -> str:
+    """Return the links to what opens, then to what downloads."""
+    opens = [
+        new_tab_link(
+            o.file_name(name), file_text(o.file_type, o.label, o.note)
+        )
+        for o in present(folder, name, OPENS)
+    ]
+    if source is not None:
+        text = file_text("git", "Source", "KiCad project on GitHub")
+        opens.append(new_tab_link(source.repo_url, text))
+    downloads = [
+        f'<a href="{html.escape(o.file_name(name))}" download>'
+        f"{file_text(o.file_type, o.label, o.note)}</a>"
+        for o in present(folder, name, DOWNLOADS)
+    ]
+    groups = (render_group("Open", opens), render_group("Download", downloads))
+    return "\n".join(filter(None, groups))
 
 
 def render_facts(board: Board, source: Source | None) -> str:
@@ -220,7 +251,7 @@ def write_page(
         description=html.escape(description),
         back=render_back(source),
         views=render_views(name, board.title, present(folder, name, IMAGES)),
-        files=render_files(name, present(folder, name, DOCUMENTS), source),
+        files=render_files(folder, name, source),
         facts=render_facts(board, source),
     )
     path = folder / PAGE_NAME

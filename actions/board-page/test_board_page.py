@@ -81,6 +81,20 @@ class BoardPageTest(unittest.TestCase):
         self.assertIn('href="DS3231-gerbers.zip"', page)
         self.assertIn('href="DS3231-3d.step"', page)
 
+    def test_groups_what_opens_and_what_downloads(self) -> None:
+        self.add("DS3231-board.pdf", "DS3231-3d.step")
+        page = self.write()
+        opens, downloads = page.index("<h2>Open"), page.index("<h2>Download")
+        self.assertLess(opens, page.index("DS3231-board.pdf"))
+        self.assertLess(page.index("DS3231-board.pdf"), downloads)
+        self.assertIn('<a href="DS3231-3d.step" download>', page[downloads:])
+        self.assertIn('<i class="step">STEP</i>', page)
+
+    def test_leaves_out_an_empty_group(self) -> None:
+        self.add("DS3231-render-top.png")
+        page = self.write(source=None)
+        self.assertNotIn("<h2>", page)
+
     def test_every_link_but_the_overview_opens_in_a_new_tab(self) -> None:
         self.add("DS3231-render-top.png", "DS3231-schematic.pdf")
         page = self.write()

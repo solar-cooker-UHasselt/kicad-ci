@@ -147,38 +147,98 @@
         background: var(--bg);
       }
 
-      /* The files, the first one is the main button */
+      /* Every file: its type, its name and what a click does */
+      li a {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        padding: 9px 2px;
+        text-decoration: none;
+        border-bottom: 1px solid var(--line);
+      }
+
+      /* The files, in the groups Open and Download */
+      h2 {
+        margin: 20px 0 4px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      h2:first-child {
+        margin-top: 0;
+      }
+
       ul {
         margin: 0;
         padding: 0;
         list-style: none;
       }
 
-      li a {
-        display: block;
-        padding: 10px 2px;
-        text-decoration: none;
-        border-bottom: 1px solid var(--line);
+      aside span {
+        flex: 1;
       }
 
-      li:first-child a {
-        padding: 11px 16px;
-        border-radius: 6px;
-        color: var(--bg);
-        background: var(--fg);
-      }
-
-      li a:hover b {
+      aside a:hover b {
         text-decoration: underline;
       }
 
-      li b,
-      li small {
+      aside b,
+      aside small {
         display: block;
       }
 
-      li small {
+      aside small {
         opacity: 0.75;
+      }
+
+      /* The file type, a colour each */
+      aside i {
+        width: 44px;
+        padding: 6px 0;
+        border-radius: 4px;
+        font:
+          600 11px/1 ui-monospace,
+          monospace;
+        text-align: center;
+        color: #fff;
+        background: #5a6468;
+      }
+
+      .html {
+        background: #7050a0;
+      }
+
+      .pdf {
+        background: #a63a3a;
+      }
+
+      .csv {
+        background: #2f7d4f;
+      }
+
+      .zip {
+        background: #8a6414;
+      }
+
+      .step {
+        background: #3568a8;
+      }
+
+      /* What a click does: open in a new tab, or download */
+      li a::after {
+        width: 18px;
+        height: 18px;
+        content: "";
+        background: var(--muted);
+        mask: var(--icon);
+      }
+
+      .open {
+        --icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="black" stroke-width="1.7"><path d="M6 3H3v10h10v-3M9 3h4v4M13 3 7.5 8.5"/></svg>');
+      }
+
+      .download {
+        --icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="black" stroke-width="1.7"><path d="M8 2v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></svg>');
       }
 
       /* Facts: revision, layers, commit */
@@ -207,9 +267,7 @@
     <main>
       <div class="views">$views</div>
       <aside>
-        <ul>
-          $files
-        </ul>
+        $files
         <dl>$facts</dl>
       </aside>
     </main>
