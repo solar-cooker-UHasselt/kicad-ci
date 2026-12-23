@@ -11,10 +11,10 @@ Six files are attached, each named with the tag:
 - `<board>-v1.1-ibom.html`, the interactive BOM, for assembly
 - `<board>-v1.1-schematic.pdf` and `<board>-v1.1-board.pdf`
 
-The draft's text is [`notes.md`](notes.md), with the commit filled in. The maintainer
-fills in the order and the changes, and publishes the draft after ordering. The run
-stops when a release or draft for the tag exists already: delete that one first to make
-a new draft.
+The draft's text is [`notes.md`](notes.md), with the commit and the file names filled in.
+The maintainer fills in the order and the changes, and publishes the draft after
+ordering. The run stops when a release or draft for the tag exists already: delete that
+one first to make a new draft.
 
 | Input     | Default        | What it is                                         |
 | --------- | -------------- | -------------------------------------------------- |

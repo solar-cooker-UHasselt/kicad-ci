@@ -44,12 +44,14 @@ for suffix in bom.csv gerbers.zip ibom.html schematic.pdf board.pdf; do
   attach "$outputs/$board-$suffix" "$board-$tag-$suffix"
 done
 
-# The text from notes.md, next to this script, with the commit filled in
+# The text from notes.md, next to this script, with the commit and the file names
+# filled in
 sha="${GITHUB_SHA:-$(git rev-parse HEAD)}"
 short=$(printf '%.7s' "$sha")
 commit="https://github.com/${GITHUB_REPOSITORY}/commit/$sha"
 notes="$dist.md"
 sed -e "s|{short}|$short|g" -e "s|{commit}|$commit|g" \
+  -e "s|{board}|$board|g" -e "s|{tag}|$tag|g" \
   "$(dirname "$0")/notes.md" > "$notes"
 
 url=$(gh release create "$tag" "$dist"/* --draft --verify-tag \
