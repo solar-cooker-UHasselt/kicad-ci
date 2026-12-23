@@ -254,3 +254,7 @@ run KiBot directly on the board, with the local config mounted:
 docker run --rm -v "$PWD":/w -v /path/to/kicad-ci/actions/kibot:/ci:ro -w /w \
   ghcr.io/inti-cmnb/kicad10_auto:1.9.1-1_k10.0.4_d13.2 kibot -c /ci/default.kibot.yml
 ```
+
+## License
+
+[GPL-3.0-or-later](LICENSE), copyright (C) 2026 solar-cooker-UHasselt contributors.
