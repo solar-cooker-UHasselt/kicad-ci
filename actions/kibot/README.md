@@ -17,6 +17,10 @@ it is. The interactive BOM
 ([InteractiveHtmlBom](https://github.com/openscopeproject/InteractiveHtmlBom)) is one
 HTML file: click a row and its parts light up on the board, for hand soldering.
 
+The Gerber X2 and drill files come as one zip, for a board maker that does not read KiCad
+files, and the board with its parts as a STEP model. A part whose 3D model fails to
+download is left out of the renders and the STEP, with a warning in the log.
+
 ## A board's own config
 
 A board that needs more adds its own `config.kibot.yml` that imports the default:
@@ -35,15 +39,15 @@ outputs:
 ```
 
 An output name can only be defined once. The default already has `schematic-pdf`,
-`schematic-svg`, `board-pdf`, `pcbdraw-top`, `pcbdraw-bottom`, `render-top`, `render-bottom`, `bom-csv`
-and `ibom`, so a board's own output needs a new name. KiBot stops with "Output
+`schematic-svg`, `board-pdf`, `pcbdraw-top`, `pcbdraw-bottom`, `render-top`, `render-bottom`,
+`bom-csv`, `ibom`, `gerbers-zip`, `gerbers`, `drill` and `step`, so a board's own output needs a new name. KiBot stops with "Output
 name … already defined" otherwise. To replace a default output, import the others by
 name and define it again:
 
 ```yaml
 import:
   - file: "@KICAD_CI_DEFAULT@"
-    outputs: [schematic-pdf, schematic-svg, board-pdf, pcbdraw-top, pcbdraw-bottom, render-bottom, bom-csv, ibom]
+    outputs: [schematic-pdf, schematic-svg, board-pdf, pcbdraw-top, pcbdraw-bottom, render-bottom, bom-csv, ibom, gerbers-zip, gerbers, drill, step]
 
 outputs:
   - name: render-top

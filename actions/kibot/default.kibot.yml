@@ -5,7 +5,8 @@
 #     (JSON for the job summary, HTML to read)
 #   - outputs: the schematic and the board as PDF, the first schematic sheet as
 #     SVG, a PcbDraw drawing and a 3D render of each side as PNG, a BOM with the
-#     Eurocircuits columns as CSV and an interactive BOM as HTML, all in outputs/
+#     Eurocircuits columns as CSV and an interactive BOM as HTML, the Gerber and
+#     drill files as a zip and a 3D model as STEP, all in outputs/
 #
 # Which boards use it: every board without its own config.kibot.yml. The kibot
 # action picks this file then (see action.yml next to it).
@@ -185,3 +186,40 @@ outputs:
       group_fields: 'Value,Footprint,MPN'
       # Parts ticked in the Placed column turn green on the board
       mark_when_checked: Placed
+
+  # For a board maker that does not read KiCad files. Eurocircuits gets the
+  # .kicad_pcb. The zip takes the files of the next two outputs with it.
+  - name: gerbers-zip
+    comment: The Gerber and drill files in one zip
+    type: compress
+    dir: outputs
+    options:
+      output: '%f-gerbers.%x'
+      format: ZIP
+      move_files: true
+      files:
+        - from_output: gerbers
+          dest: /
+        - from_output: drill
+          dest: /
+
+  - name: gerbers
+    comment: Gerber X2, one file per layer
+    type: gerber
+    dir: gerbers
+    layers: [ copper, F.Mask, B.Mask, F.SilkS, B.SilkS, F.Paste, B.Paste, Edge.Cuts ]
+
+  - name: drill
+    comment: Drill files, plated and not plated holes apart
+    type: excellon
+    dir: gerbers
+    options:
+      pth_and_npth_single_file: false
+
+  - name: step
+    comment: 3D model of the board with its parts
+    type: export_3d
+    dir: outputs
+    options:
+      output: '%f-3d.%x'
+      format: step

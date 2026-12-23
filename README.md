@@ -6,7 +6,7 @@ Shared KiBot CI for the KiCad board repos of
 [solar-cooker-UHasselt](https://github.com/solar-cooker-UHasselt). One run checks a
 board with ERC and DRC in a pinned KiCad 10 image, uploads the HTML and JSON reports
 and writes a job summary with the errors and warnings. It also makes the board's
-outputs (PDFs, renders, the BOM CSV and an interactive BOM) and a board page, which a
+outputs (PDFs, renders, BOMs, Gerbers and a STEP model) and a board page, which a
 board can publish on GitHub Pages. A tag makes a draft release of an order.
 
 ## Installation
@@ -35,7 +35,7 @@ jobs:
 The run shows as `kicad-ci / ERC, DRC and outputs`. It fetches the board's submodules
 ([kicad-common](https://github.com/solar-cooker-UHasselt/kicad-common)), checks its
 `.kicad_dru`, and runs KiBot with the default config: ERC, DRC, PDFs, drawings, 3D
-renders, the Eurocircuits BOM CSV and an interactive BOM.
+renders, the Eurocircuits BOM CSV, an interactive BOM, Gerbers and a STEP model.
 [kicad-adafruit-ds3231](https://github.com/solar-cooker-UHasselt/kicad-adafruit-ds3231)
 is the reference repo.
 
@@ -198,7 +198,7 @@ Types, scopes and the tag for commits are in
 | `justfile` | `just ci` and `just test`, see [Checks](#checks) |
 
 Each run uploads two artifacts: `reports` (ERC and DRC as HTML and JSON) and `outputs`
-(the PDFs, PNGs, the BOM CSV, the interactive BOM and `index.html`). They and the job
+(the PDFs, PNGs, BOMs, Gerbers, the STEP model and `index.html`). They and the job
 summary are only visible when signed in to GitHub.
 
 The outputs are made in CI. Locally, the board repos make the schematic and board PDF
